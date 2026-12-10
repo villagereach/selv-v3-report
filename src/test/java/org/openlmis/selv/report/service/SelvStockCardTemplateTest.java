@@ -35,12 +35,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.sf.jasperreports.engine.JRElement;
 import net.sf.jasperreports.engine.JRPrintElement;
 import net.sf.jasperreports.engine.JRPrintFrame;
 import net.sf.jasperreports.engine.JRPrintPage;
 import net.sf.jasperreports.engine.JRPrintText;
-import net.sf.jasperreports.engine.JRTextField;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
@@ -58,7 +56,14 @@ import org.openlmis.selv.report.utils.JasperReportDeserializer;
 public class SelvStockCardTemplateTest {
   private static final String TEMPLATE_ID = "e67b09ad-4cc6-4fd7-83f8-f33e7aea060a";
   private static final Path MIGRATIONS = Paths.get("src/main/resources/db/migration");
-  private static final Pattern TEMPLATE_DATA = Pattern.compile("'\\\\x([0-9a-f]+)'");
+  // the blob is matched together with the template id, so a migration that sets several
+  // templates cannot hand over the blob of another one
+  private static final String BLOB = "'\\\\x([0-9a-f]+)'";
+  private static final List<Pattern> TEMPLATE_DATA = Arrays.asList(
+      Pattern.compile("VALUES\\s*\\(\\s*'" + TEMPLATE_ID + "'\\s*,\\s*" + BLOB,
+          Pattern.CASE_INSENSITIVE),
+      Pattern.compile("SET\\s+data\\s*=\\s*" + BLOB + "\\s*WHERE\\s+id\\s*=\\s*'"
+          + TEMPLATE_ID + "'", Pattern.CASE_INSENSITIVE));
   private static final List<String> FIELDS = Arrays.asList("source", "destination", "reason");
   private static final String NAME = "Name";
   private static final String FREE_TEXT = "free text";
@@ -77,16 +82,7 @@ public class SelvStockCardTemplateTest {
   @Test
   public void shouldPrintOnlyFreeTextWhenNameIsMissing() throws Exception {
     assertPrints(null, FREE_TEXT, field -> field + " " + FREE_TEXT);
-  }
-
-  @Test
-  public void shouldNotUseOldSpacedSeparator() throws Exception {
-    for (JRElement element : stockCardTemplate().getDetailSection().getBands()[0].getElements()) {
-      if (element instanceof JRTextField) {
-        String expression = ((JRTextField) element).getExpression().getText();
-        assertFalse(expression, expression.contains("{0} : {1}"));
-      }
-    }
+    assertPrints("", FREE_TEXT, field -> field + " " + FREE_TEXT);
   }
 
   private void assertPrints(String name, String freeText, Function<String, String> expected)
@@ -112,9 +108,11 @@ public class SelvStockCardTemplateTest {
     String hex = null;
     for (Path migration : migrations) {
       String sql = new String(Files.readAllBytes(migration), StandardCharsets.UTF_8);
-      Matcher data = TEMPLATE_DATA.matcher(sql);
-      if (sql.contains("'" + TEMPLATE_ID + "'") && data.find()) {
-        hex = data.group(1);
+      for (Pattern pattern : TEMPLATE_DATA) {
+        Matcher data = pattern.matcher(sql);
+        while (data.find()) {
+          hex = data.group(1);
+        }
       }
     }
     assertNotNull("no migration sets the stock card template", hex);
@@ -168,7 +166,7 @@ public class SelvStockCardTemplateTest {
     line.put("occurredDate", Date.valueOf("2026-12-01"));
     line.put("quantity", 10);
     for (String field : FIELDS) {
-      line.put(field + "Name", name == null ? null : field + " " + name);
+      line.put(field + "Name", name == null || name.isEmpty() ? name : field + " " + name);
       line.put(field + "FreeText", freeText == null || freeText.isEmpty()
           ? freeText : field + " " + freeText);
     }

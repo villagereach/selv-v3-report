@@ -421,7 +421,7 @@ DIRECÇÃO NACIONAL DE SAÚDE PÚBLICA]]></text>
 					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
-				<textFieldExpression><![CDATA[$F{sourceName} == null
+				<textFieldExpression><![CDATA[$F{sourceName} == null || $F{sourceName}.isEmpty()
 					? ($F{sourceFreeText} == null || $F{sourceFreeText}.isEmpty() ? null : $F{sourceFreeText})
 					: ($F{sourceFreeText} == null || $F{sourceFreeText}.isEmpty()
 						? $F{sourceName}
@@ -437,7 +437,7 @@ DIRECÇÃO NACIONAL DE SAÚDE PÚBLICA]]></text>
 					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
-				<textFieldExpression><![CDATA[$F{destinationName} == null
+				<textFieldExpression><![CDATA[$F{destinationName} == null || $F{destinationName}.isEmpty()
 					? ($F{destinationFreeText} == null || $F{destinationFreeText}.isEmpty() ? null : $F{destinationFreeText})
 					: ($F{destinationFreeText} == null || $F{destinationFreeText}.isEmpty()
 						? $F{destinationName}
@@ -453,7 +453,7 @@ DIRECÇÃO NACIONAL DE SAÚDE PÚBLICA]]></text>
 					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
-				<textFieldExpression><![CDATA[$F{reasonName} == null
+				<textFieldExpression><![CDATA[$F{reasonName} == null || $F{reasonName}.isEmpty()
 					? ($F{reasonFreeText} == null || $F{reasonFreeText}.isEmpty() ? null : $F{reasonFreeText})
 					: ($F{reasonFreeText} == null || $F{reasonFreeText}.isEmpty()
 						? $F{reasonName}

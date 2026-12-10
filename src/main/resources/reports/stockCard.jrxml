@@ -11,8 +11,6 @@
 	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
-	<import value="org.openlmis.stockmanagement.domain.card.*"/>
-	<import value="org.openlmis.stockmanagement.dto.*"/>
 	<import value="java.time.LocalDate"/>
 	<import value="java.time.format.DateTimeFormatter"/>
 	<import value="java.time.ZonedDateTime"/>
@@ -423,7 +421,11 @@ DIRECÇÃO NACIONAL DE SAÚDE PÚBLICA]]></text>
 					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
-				<textFieldExpression><![CDATA[$F{sourceFreeText} != null ? MessageFormat.format("{0} : {1}", $F{sourceName}, $F{sourceFreeText}) :  $F{sourceName}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{sourceName} == null
+					? ($F{sourceFreeText} == null || $F{sourceFreeText}.isEmpty() ? null : $F{sourceFreeText})
+					: ($F{sourceFreeText} == null || $F{sourceFreeText}.isEmpty()
+						? $F{sourceName}
+						: $F{sourceName} + ": " + $F{sourceFreeText})]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="140" y="0" width="77" height="20" uuid="aa29877b-7a59-49ec-affb-740a29aad0f6"/>
@@ -435,7 +437,11 @@ DIRECÇÃO NACIONAL DE SAÚDE PÚBLICA]]></text>
 					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
-				<textFieldExpression><![CDATA[$F{destinationFreeText}!= null ? MessageFormat.format("{0} : {1}", $F{destinationName}, $F{destinationFreeText}) : $F{destinationName}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{destinationName} == null
+					? ($F{destinationFreeText} == null || $F{destinationFreeText}.isEmpty() ? null : $F{destinationFreeText})
+					: ($F{destinationFreeText} == null || $F{destinationFreeText}.isEmpty()
+						? $F{destinationName}
+						: $F{destinationName} + ": " + $F{destinationFreeText})]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="217" y="0" width="84" height="20" uuid="985abe8b-3fc3-46f0-9a06-62c641504cb0"/>
@@ -447,7 +453,11 @@ DIRECÇÃO NACIONAL DE SAÚDE PÚBLICA]]></text>
 					<rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
-				<textFieldExpression><![CDATA[$F{reasonFreeText} != null ? MessageFormat.format("{0} : {1}", $F{reasonName}, $F{reasonFreeText}) : $F{reasonName}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{reasonName} == null
+					? ($F{reasonFreeText} == null || $F{reasonFreeText}.isEmpty() ? null : $F{reasonFreeText})
+					: ($F{reasonFreeText} == null || $F{reasonFreeText}.isEmpty()
+						? $F{reasonName}
+						: $F{reasonName} + ": " + $F{reasonFreeText})]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement stretchType="ElementGroupHeight" x="301" y="0" width="65" height="20" uuid="e6332853-b8f1-443f-80e4-134885146435"/>

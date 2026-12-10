@@ -1,6 +1,9 @@
 1.1.1 / wip
 ==================
 
+Fixes and Improvements:
+* [SELV3-879](https://openlmis.atlassian.net/browse/SELV3-879): The stock card print (Stock management > Stock on hand > stock card > Print) shows the reason, the source and the destination with their free text as `Name: free text`, the format agreed in SELV3-874 and used by the core stock card print. An empty free text no longer leaves a trailing ` : `, and a free text without a reason, source or destination name is printed on its own instead of after `null`.
+
 1.1.0 / 2026-11-16
 ==================
 
